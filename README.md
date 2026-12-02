@@ -1,5 +1,23 @@
 # Base Station Project
 
+## Frontend only (offline / no ROS2)
+
+This branch supports running the UI without Django or ROS2 backends.
+
+`.env.development` sets `VITE_OFFLINE=true`, which bypasses PIN auth and serves static mock camera feeds.
+
+```bash
+cd basestationproject/frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000/** (Cameras: `/cameras`).
+
+To talk to real backends again, set `VITE_OFFLINE=false` (or remove it) and restart `npm run dev`.
+
+---
+
 This repository contains the setup and instructions for running the base station project, which consists of a Django backend, a FastAPI service, and a React frontend.
 
 ## Prerequisites
