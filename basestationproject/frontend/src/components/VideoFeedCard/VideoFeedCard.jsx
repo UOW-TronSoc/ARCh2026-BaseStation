@@ -1,9 +1,16 @@
 import React, { useEffect, useState, useCallback, memo } from "react";
 import styles from "./VideoFeedCard.module.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import {
+  OFFLINE_MODE,
+  mockCameraImageUrl,
+  mockCamerasResponse,
+} from "utils/mockCameras";
 
 const makeFrameUrl = (api, cameraName, preset, t) =>
-  `${api}/video_feed/${encodeURIComponent(cameraName)}/?single=1&preset=${preset}&t=${t}`;
+  OFFLINE_MODE
+    ? mockCameraImageUrl(cameraName)
+    : `${api}/video_feed/${encodeURIComponent(cameraName)}/?single=1&preset=${preset}&t=${t}`;
 
 const VideoFeedCard = ({ api }) => {
   const [cameras, setCameras] = useState([]);
@@ -16,8 +23,14 @@ const VideoFeedCard = ({ api }) => {
   const [preset, setPreset] = useState("normal");
   const cyclePreset = () => setPreset((p) => (p === "normal" ? "potato" : "normal"));
 
-  // Fetch camera list from API on mount
+  // Fetch camera list from API on mount (or seed mocks offline)
   useEffect(() => {
+    if (OFFLINE_MODE) {
+      const list = mockCamerasResponse().cameras;
+      setCameras(list);
+      if (list.length > 0) setSelectedCamera(list[0]);
+      return;
+    }
     fetch(`${api}/cameras/`, { credentials: 'include' })
       .then((res) => res.ok ? res.json() : Promise.reject())
       .then((data) => {
@@ -38,6 +51,7 @@ const VideoFeedCard = ({ api }) => {
   }, [cameras, selectedCamera]);
 
   const requestNextFrame = useCallback(() => {
+    if (OFFLINE_MODE) return;
     if (feedEnabled && selectedCamera) {
       setDisplaySrc(makeFrameUrl(api, selectedCamera, preset, Date.now()));
     }
@@ -58,6 +72,7 @@ const VideoFeedCard = ({ api }) => {
   }, [requestNextFrame]);
 
   const onFrameError = useCallback(() => {
+    if (OFFLINE_MODE) return;
     requestNextFrame();
   }, [requestNextFrame]);
 

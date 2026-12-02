@@ -19,6 +19,9 @@ axios.interceptors.response.use(
   }
 );
 
+/** Skip Django auth so the UI can be explored without backends/ROS2. */
+const OFFLINE_MODE = import.meta.env.VITE_OFFLINE === "true";
+
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState({
     loading: true,
@@ -28,6 +31,15 @@ export function AuthProvider({ children }) {
   });
 
   const checkAuth = useCallback(async () => {
+    if (OFFLINE_MODE) {
+      setAuth({
+        loading: false,
+        authenticated: true,
+        pinConfigured: false,
+        error: null,
+      });
+      return;
+    }
     try {
       const { data } = await axios.get(`${getBackendBase()}/api/auth-status/`);
       setAuth({

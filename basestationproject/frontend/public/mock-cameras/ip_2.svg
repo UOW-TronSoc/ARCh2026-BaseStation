@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a1a3a"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <pattern id="scan" width="640" height="4" patternUnits="userSpaceOnUse">
+      <rect width="640" height="1" fill="#ffffff" opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <rect width="640" height="360" fill="url(#scan)"/>
+  <rect x="0" y="200" width="640" height="100" fill="#1a1028" /><rect x="80" y="120" width="480" height="90" fill="#3a2a4a" rx="8" /><circle cx="120" cy="60" r="18" fill="#ff6b6b" /><circle cx="160" cy="60" r="18" fill="#ffd166" />
+  <rect x="16" y="16" width="220" height="36" rx="6" fill="#00000099" stroke="#c47cff" stroke-width="2"/>
+  <text x="28" y="40" fill="#c47cff" font-family="ui-monospace, monospace" font-size="16" font-weight="700">REAR MAST</text>
+  <text x="20" y="330" fill="#ffffffcc" font-family="ui-monospace, monospace" font-size="14">IP Camera 2 — Rear</text>
+  <text x="20" y="350" fill="#ffffff66" font-family="ui-monospace, monospace" font-size="11">MOCK FEED · offline · ip_2</text>
+  <circle cx="610" cy="30" r="8" fill="#c47cff">
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  
+</svg>

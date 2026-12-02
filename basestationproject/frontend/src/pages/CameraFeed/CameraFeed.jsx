@@ -6,6 +6,11 @@ import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Html } from "@react-three/drei";
 import { getApiBase } from "../../config";
+import {
+  OFFLINE_MODE,
+  mockCameraImageUrl,
+  mockCamerasResponse,
+} from "utils/mockCameras";
 
 const API_BASE = import.meta.env.VITE_API_URL || getApiBase();
 
@@ -26,7 +31,9 @@ function useMJPEGTextures(cameraNames, cameraPresets) {
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
       texturesRef.current[i] = tex;
-      img.src = `${API_BASE}/video_feed/${encodeURIComponent(name)}/?preset=${preset}`;
+      img.src = OFFLINE_MODE
+        ? mockCameraImageUrl(name)
+        : `${API_BASE}/video_feed/${encodeURIComponent(name)}/?preset=${preset}`;
     });
     return () => {
       texturesRef.current.forEach((tex) => tex?.image && (tex.image.src = ""));
@@ -393,40 +400,50 @@ const CameraFeed = () => {
   // Poll /api/cameras/ continuously so newly plugged USB cameras appear without a restart.
   // The backend's _sync_new_usb_cameras() probes /dev/video* on each call, so polling here
   // is sufficient — no service restart needed for hotplug.
+  // Offline: seed mock cameras once (static images, no backend).
   useEffect(() => {
     let cancelled = false;
     let pollTimer = null;
     const POLL_INTERVAL_MS = 8000;
 
+    const applyCameraList = (data) => {
+      if (cancelled) return;
+      const list = data.cameras || [];
+      setCameras((prev) =>
+        prev.join(",") === list.join(",") ? prev : list
+      );
+      setUsbDevicePaths(data.usb_device_paths || {});
+      // Preserve active state of existing cameras; only extend/trim for count changes.
+      setActiveCameras((prev) => {
+        if (prev.length === list.length) return prev;
+        if (list.length > prev.length)
+          return [...prev, ...Array(list.length - prev.length).fill(false)];
+        return prev.slice(0, list.length);
+      });
+      setImageSrcs((prev) => {
+        if (prev.length === list.length) return prev;
+        if (list.length > prev.length)
+          return [...prev, ...Array(list.length - prev.length).fill("")];
+        return prev.slice(0, list.length);
+      });
+      setCameraPresets((prev) => {
+        if (prev.length === list.length) return prev;
+        if (list.length > prev.length)
+          return [...prev, ...Array(list.length - prev.length).fill(PRESET_HD)];
+        return prev.slice(0, list.length);
+      });
+    };
+
+    if (OFFLINE_MODE) {
+      applyCameraList(mockCamerasResponse());
+      return () => { cancelled = true; };
+    }
+
     const fetchCameras = () => {
       fetch(`${API_BASE}/cameras/`, { credentials: 'include' })
         .then((res) => (res.ok ? res.json() : Promise.reject()))
         .then((data) => {
-          if (cancelled) return;
-          const list = data.cameras || [];
-          setCameras((prev) =>
-            prev.join(",") === list.join(",") ? prev : list
-          );
-          setUsbDevicePaths(data.usb_device_paths || {});
-          // Preserve active state of existing cameras; only extend/trim for count changes.
-          setActiveCameras((prev) => {
-            if (prev.length === list.length) return prev;
-            if (list.length > prev.length)
-              return [...prev, ...Array(list.length - prev.length).fill(false)];
-            return prev.slice(0, list.length);
-          });
-          setImageSrcs((prev) => {
-            if (prev.length === list.length) return prev;
-            if (list.length > prev.length)
-              return [...prev, ...Array(list.length - prev.length).fill("")];
-            return prev.slice(0, list.length);
-          });
-          setCameraPresets((prev) => {
-            if (prev.length === list.length) return prev;
-            if (list.length > prev.length)
-              return [...prev, ...Array(list.length - prev.length).fill(PRESET_HD)];
-            return prev.slice(0, list.length);
-          });
+          applyCameraList(data);
           pollTimer = setTimeout(fetchCameras, POLL_INTERVAL_MS);
         })
         .catch(() => {
@@ -442,6 +459,7 @@ const CameraFeed = () => {
   }, []);
 
   const makeFrameUrl = (cameraName, cameraIndex, t) => {
+    if (OFFLINE_MODE) return mockCameraImageUrl(cameraName);
     const pr = cameraPresets[cameraIndex] ?? PRESET_HD;
     return `${API_BASE}/video_feed/${encodeURIComponent(cameraName)}/?single=1&preset=${pr}&t=${t}`;
   };
@@ -455,6 +473,7 @@ const CameraFeed = () => {
   }, [cameras, activeCameras, cameraPresets]);
 
   const requestNextFrame = (cameraId) => {
+    if (OFFLINE_MODE) return; // static mock images — no frame polling
     if (!activeCameras[cameraId] || !cameras[cameraId]) return;
     setImageSrcs((prev) => {
       const next = [...prev];
@@ -464,6 +483,7 @@ const CameraFeed = () => {
   };
 
   const onFrameError = (cameraId) => {
+    if (OFFLINE_MODE) return;
     requestNextFrame(cameraId);
   };
 

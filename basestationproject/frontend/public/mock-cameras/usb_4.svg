@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d2137"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <pattern id="scan" width="640" height="4" patternUnits="userSpaceOnUse">
+      <rect width="640" height="1" fill="#ffffff" opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <rect width="640" height="360" fill="url(#scan)"/>
+  <polygon points="40,280 200,100 360,280" fill="#1b3a4a" /><rect x="400" y="40" width="16" height="240" fill="#4cc9f0" opacity="0.7" /><circle cx="500" cy="80" r="40" fill="#fff3" stroke="#4cc9f0" />
+  <rect x="16" y="16" width="220" height="36" rx="6" fill="#00000099" stroke="#4cc9f0" stroke-width="2"/>
+  <text x="28" y="40" fill="#4cc9f0" font-family="ui-monospace, monospace" font-size="16" font-weight="700">MAST LEFT</text>
+  <text x="20" y="330" fill="#ffffffcc" font-family="ui-monospace, monospace" font-size="14">USB /dev/video4 — Mast L</text>
+  <text x="20" y="350" fill="#ffffff66" font-family="ui-monospace, monospace" font-size="11">MOCK FEED · offline · usb_4</text>
+  <circle cx="610" cy="30" r="8" fill="#4cc9f0">
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  
+</svg>

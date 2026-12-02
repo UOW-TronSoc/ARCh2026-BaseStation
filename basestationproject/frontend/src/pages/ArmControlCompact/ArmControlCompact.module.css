@@ -1,0 +1,12 @@
+.modeBtnJoint {
+  background-color: var(--accent, #f8ce4d);
+  color: #111;
+  font-weight: 600;
+  border: none;
+}
+
+.modeBtnJoint:hover,
+.modeBtnJoint:focus {
+  background-color: var(--accent-mode, #ffdc75);
+  color: #111;
+}

@@ -1,0 +1,52 @@
+.panelActive,
+.panelInactive {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md, 0.5rem);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.panelActive {
+  background-color: rgba(248, 206, 77, 0.12);
+  border-color: rgba(248, 206, 77, 0.35);
+}
+
+.panelInactive {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.switchOn,
+.switchOff {
+  width: 2.75rem;
+  height: 1.4rem;
+  margin-top: 0.15rem;
+  cursor: pointer;
+  border: none;
+}
+
+.switchOff {
+  background-color: #3a3a3a !important;
+}
+
+.switchOn {
+  background-color: var(--accent, #f8ce4d) !important;
+}
+
+.switchOn:focus,
+.switchOff:focus {
+  box-shadow: 0 0 0 0.2rem rgba(248, 206, 77, 0.25);
+}
+
+.titleOn,
+.titleOff {
+  font-weight: 600;
+}
+
+.titleOn {
+  color: var(--accent, #f8ce4d);
+}
+
+.titleOff {
+  color: rgba(255, 255, 255, 0.7);
+}
